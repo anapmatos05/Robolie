@@ -15,12 +15,15 @@
   <!-- 1) Biblioteca Phaser v4 (versão fixa, para o jogo não mudar de comportamento sozinho) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/4.2.1/phaser.min.js"></script>
 
-  <!-- 2) Cenas do jogo. A ordem importa: têm de ser carregadas ANTES do main.js -->
+  <!-- 2) Classes do jogo (carregam antes das cenas, que as usam) -->
+  <script src="src/classes/Robot.js"></script>
+
+  <!-- 3) Cenas do jogo. A ordem importa: têm de ser carregadas ANTES do main.js -->
   <script src="src/scenes/MenuScene.js"></script>
   <script src="src/scenes/InstructionsScene.js"></script>
   <script src="src/scenes/GameScene.js"></script>
 
-  <!-- 3) Ficheiro principal: cria o jogo com a configuração e as cenas acima -->
+  <!-- 4) Ficheiro principal: cria o jogo com a configuração e as cenas acima -->
   <script src="src/main.js"></script>
 </body>
 </html>
