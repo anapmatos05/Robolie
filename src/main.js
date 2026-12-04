@@ -40,6 +40,7 @@ const config = {
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
+    
   },
 
   // Motor de física Arcade (colisões com paredes, caixas, etc.)
@@ -51,10 +52,13 @@ const config = {
       debug: false // põe true para ver as caixas de colisão durante o desenvolvimento
     }
   },
+    // Permite até 3 toques em simultâneo (ex.: rodar + acelerar + garra)
+  input: { activePointers: 3 },
 
   // Lista de cenas. A PRIMEIRA da lista é a que arranca automaticamente.
-  scene: [MenuScene, InstructionsScene, GameScene]
+  scene: [MenuScene, InstructionsScene, GameScene, GameOverScene]
 };
 
 // Arranca o jogo
 const jogo = new Phaser.Game(config);
+

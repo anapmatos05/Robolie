@@ -139,8 +139,8 @@ class MenuScene extends Phaser.Scene {
   // Um Graphics não é "clicável" de forma simples, por isso usamos:
   //  - Graphics para o ASPETO (sombra + forma)
   //  - Zone (área invisível) por cima, para detetar rato/toque
-  criarBotao(x, y, texto, primario, acao) {
-    const w = 220, h = 56;
+  criarBotao(x, y, texto, primario, acao, w = 220) {
+    const h = 56;
     const g = this.add.graphics();
 
     // Função que (re)desenha o botão; "hover" muda a cor quando o rato está por cima

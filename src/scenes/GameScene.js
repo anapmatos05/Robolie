@@ -9,28 +9,29 @@ class GameScene extends Phaser.Scene {
     super('GameScene');
   }
 
-  // init() corre ANTES do create() e recebe os dados passados em
-  // this.scene.start('GameScene', dados). É assim que passamos o nível
-  // e os pontos acumulados de um nível para o seguinte.
+  // init() recebe os dados de this.scene.start('GameScene', dados)
   init(dados) {
-    dados = dados || {};                  // vindo do menu, não há dados
-    this.nivel = dados.nivel || 1;        // 1 ou 2
+    dados = dados || {};
+    this.nivel = dados.nivel || 1;
     this.pontosIniciais = dados.pontos || 0;
   }
 
   create() {
     const { width, height } = this.scale;
-    const cfg = NIVEIS[this.nivel - 1];   // dados do nível atual
+    const cfg = NIVEIS[this.nivel - 1];
     this.cfg = cfg;
 
-    // --- Estado do jogo (recomeça sempre que a cena arranca) ---
+    // --- Estado do jogo ---
     this.pontos = this.pontosIniciais;
     this.entregues = 0;
     this.totalCaixas = cfg.totalCaixas;
-    this.tempoRestante = cfg.tempo;       // em segundos
-    this.relogio = 0;                     // tempo de jogo em ms (para os sensores)
+    this.tempoRestante = cfg.tempo;
+    this.relogio = 0;
     this.alarme = false;
     this.terminado = false;
+
+    // Sons do jogo
+    this.sons = new Sons(this);
 
     // A ORDEM importa: o que é criado primeiro fica por trás.
     this.desenharChao(width, height);
@@ -39,7 +40,6 @@ class GameScene extends Phaser.Scene {
     this.criarParedes(cfg.paredes);
     this.criarSensores(cfg.sensores);
 
-    // Texturas e objetos do jogo
     Robot.criarTextura(this);
     Caixa.criarTextura(this);
     this.robo = new Robot(this, 100, 270);
@@ -52,21 +52,25 @@ class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.caixas, this.paredes);
     this.physics.add.collider(this.caixas, this.caixas);
 
-    // Teclas
+    // Controlos de toque (só aparecem em ecrãs táteis) e teclas
+    this.toque = new ControlosToque(this, () => this.usarGarra());
     this.teclas = {
       cursores: this.input.keyboard.createCursorKeys(),
-      wasd: this.input.keyboard.addKeys('W,A,S,D')
+      wasd: this.input.keyboard.addKeys('W,A,S,D'),
+      toque: this.toque.estado
     };
     this.teclaGarra = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
 
-    // Película vermelha que pisca quando o alarme está ativo (começa invisível)
+    // Tecla M liga/desliga o som
+    this.input.keyboard.on('keydown-M', () => { this.sons.mudo = !this.sons.mudo; });
+
+    // Película vermelha que pisca durante o alarme (começa invisível)
     this.pelicula = this.add.rectangle(width / 2, height / 2, width, height, 0xff0000, 0);
 
     this.criarHud(width, height);
     this.input.keyboard.once('keydown-ESC', () => this.scene.start('MenuScene'));
   }
 
-  // update() corre em CADA frame (cerca de 60 vezes por segundo).
   update(time, delta) {
     if (this.terminado) return;
     this.relogio += delta;
@@ -82,12 +86,18 @@ class GameScene extends Phaser.Scene {
     }
     if (this.terminado) return; // a última caixa pode ter acabado o nível
 
+    // Som de derrapagem: só se estiver no óleo E em movimento
+    if (noOleo && this.robo.body.speed > 60) {
+      this.sons.derrapar(this.relogio);
+    }
+
     // --- Sensores: se algum detetar o robô, há alarme ---
     this.alarme = false;
     this.sensores.forEach(s => {
       s.atualizar(this.relogio, this.robo);
       if (s.detetou) this.alarme = true;
     });
+    if (this.alarme) this.sons.alarme(this.relogio); // sirene enquanto detetado
 
     // --- Cronómetro: em alarme o tempo passa 3x mais depressa ---
     const fator = this.alarme ? 3 : 1;
@@ -102,21 +112,27 @@ class GameScene extends Phaser.Scene {
     this.atualizarHud(noOleo);
   }
 
-  // ESPAÇO: se a garra tem carga, larga; se está vazia, tenta agarrar.
+  // Garra: se tem carga, larga; se está vazia, tenta agarrar.
+  // Chamada pelo ESPAÇO e também pelo botão GARRA do ecrã tátil.
   usarGarra() {
+    if (this.terminado) return;
+
     if (this.garra.temCarga) {
       const caixa = this.garra.largar();
+      this.sons.largar();
       if (this.zonaEntrega.contains(caixa.x, caixa.y)) {
         this.entregarCaixa(caixa);
       }
     } else {
-      this.garra.agarrar(this.caixas);
+      // agarrar() devolve true se conseguiu apanhar uma caixa
+      if (this.garra.agarrar(this.caixas)) this.sons.agarrar();
     }
   }
 
-  // Caixa entregue: pontos, efeito visual e verificação de fim do nível.
+  // Caixa entregue: som, pontos, efeito visual e verificação de fim.
   entregarCaixa(caixa) {
     caixa.disableBody(false, false);
+    this.sons.entrega();
     this.pontos += 100;
     this.entregues += 1;
 
@@ -135,29 +151,33 @@ class GameScene extends Phaser.Scene {
     if (this.entregues >= this.totalCaixas) this.terminarNivel();
   }
 
-  // Nível concluído dentro do tempo: bónus de tempo e passagem ao seguinte.
+  // Nível concluído dentro do tempo.
   terminarNivel() {
     this.terminado = true;
     this.robo.setVelocity(0, 0);
+    this.sons.nivelConcluido();
 
     // Bónus: 2 pontos por cada segundo que sobrou
     const bonus = Math.floor(this.tempoRestante) * 2;
     this.pontos += bonus;
     const novoRecorde = this.guardarRecorde();
+    const texto = 'SCORE: ' + this.pontos + '  (bónus de tempo: +' + bonus + ')';
 
-    const ultimo = this.nivel >= NIVEIS.length;
-    const titulo = ultimo ? 'JOGO COMPLETO!' : 'NÍVEL ' + this.nivel + ' CONCLUÍDO!';
-    const linhaScore = 'SCORE: ' + this.pontos + '  (bónus de tempo: +' + bonus + ')' +
-      (novoRecorde ? '\nNOVO RECORDE!' : '');
-
-    if (ultimo) {
-      this.mostrarPainel(titulo, linhaScore, '[ENTER] Voltar ao menu');
-      this.input.keyboard.once('keydown-ENTER', () => this.scene.start('MenuScene'));
+    if (this.nivel >= NIVEIS.length) {
+      // Último nível: mostra o painel e depois abre os Resultados
+      this.mostrarPainel('NÍVEL ' + this.nivel + ' CONCLUÍDO!', texto, 'A abrir os resultados...');
+      this.time.delayedCall(2200, () => this.scene.start('GameOverScene',
+        { venceu: true, pontos: this.pontos, nivel: this.nivel, novoRecorde }));
     } else {
-      this.mostrarPainel(titulo, linhaScore, '[ENTER] Próximo nível');
-      // Passamos o nível seguinte e os pontos acumulados ao init() da nova cena
-      this.input.keyboard.once('keydown-ENTER', () =>
-        this.scene.start('GameScene', { nivel: this.nivel + 1, pontos: this.pontos }));
+      // Passa ao nível seguinte com ENTER ou com um toque no ecrã
+      this.mostrarPainel('NÍVEL ' + this.nivel + ' CONCLUÍDO!', texto,
+        '[ENTER] ou toque para o próximo nível');
+      const seguinte = () => this.scene.start('GameScene',
+        { nivel: this.nivel + 1, pontos: this.pontos });
+      this.input.keyboard.once('keydown-ENTER', seguinte);
+      // O pequeno atraso evita que o toque na garra (que acabou o nível)
+      // conte também como toque para avançar
+      this.time.delayedCall(600, () => this.input.once('pointerdown', seguinte));
     }
   }
 
@@ -165,19 +185,16 @@ class GameScene extends Phaser.Scene {
   tempoEsgotado() {
     this.terminado = true;
     this.robo.setVelocity(0, 0);
+    this.sons.falhou();
     const novoRecorde = this.guardarRecorde();
 
-    this.mostrarPainel('TEMPO ESGOTADO!',
-      'SCORE: ' + this.pontos + (novoRecorde ? '\nNOVO RECORDE!' : ''),
-      '[ENTER] Tentar outra vez   ·   [ESC] Menu', '#ff6b6b');
-
-    // Tentar outra vez = recomeça ESTE nível com os pontos que tinhas ao entrar
-    this.input.keyboard.once('keydown-ENTER', () =>
-      this.scene.start('GameScene', { nivel: this.nivel, pontos: this.pontosIniciais }));
+    this.mostrarPainel('TEMPO ESGOTADO!', 'SCORE: ' + this.pontos,
+      'A abrir os resultados...', '#ff6b6b');
+    this.time.delayedCall(1800, () => this.scene.start('GameOverScene',
+      { venceu: false, pontos: this.pontos, nivel: this.nivel, novoRecorde }));
   }
 
-  // Guarda o recorde no localStorage se a pontuação atual for maior.
-  // Devolve true se for um novo recorde.
+  // Guarda o recorde no localStorage. Devolve true se for novo recorde.
   guardarRecorde() {
     const recorde = Number(localStorage.getItem(CHAVE_RECORDE)) || 0;
     if (this.pontos > recorde) {
@@ -187,7 +204,7 @@ class GameScene extends Phaser.Scene {
     return false;
   }
 
-  // Painel central com título, texto e rodapé (depth alto = fica por cima de tudo)
+  // Painel central (depth alto = fica por cima de tudo)
   mostrarPainel(titulo, texto, rodape, corTitulo = '#ffffff') {
     const { width, height } = this.scale;
     this.add.rectangle(width / 2, height / 2, 600, 230, 0x0f2744, 0.94)
@@ -203,23 +220,21 @@ class GameScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(101);
   }
 
-  // Cria as manchas de óleo: sorteia "numOleos" locais da lista do nível
+  // Manchas de óleo: sorteia "numOleos" locais da lista do nível
   criarOleos(cfg) {
     Oleo.criarTextura(this);
     this.oleos = [];
-    const locais = Phaser.Utils.Array.Shuffle([...cfg.locaisOleo]); // [...] = cópia
+    const locais = Phaser.Utils.Array.Shuffle([...cfg.locaisOleo]);
     locais.slice(0, cfg.numOleos).forEach(([x, y]) => {
       this.oleos.push(new Oleo(this, x, y));
     });
   }
 
-  // Cria os sensores definidos no nível (o nível 1 não tem nenhum)
   criarSensores(lista) {
     this.sensores = lista.map(c => new Sensor(this, c));
   }
 
-  // Caixas em posições aleatórias, mas CONTROLADAS: só sorteamos
-  // entre locais que sabemos que estão livres de paredes.
+  // Caixas em posições aleatórias, mas CONTROLADAS (locais livres)
   criarCaixas(cfg) {
     this.caixas = this.add.group();
     const locais = Phaser.Utils.Array.Shuffle([...cfg.locaisCaixas]);
@@ -238,14 +253,12 @@ class GameScene extends Phaser.Scene {
     this.txtTempo = this.add.text(420, 12, '', estilo).setOrigin(0, 0.5);
     this.txtGarra = this.add.text(width - 36, 12, '', estilo).setOrigin(1, 0.5);
 
-    // Aviso de derrapagem (só aparece quando o robô está no óleo)
     this.txtDerrapagem = this.add.text(width / 2, 48, 'DERRAPAGEM!', {
       fontFamily: FONTE, fontSize: '20px', fontStyle: 'bold', color: '#fde047'
     }).setOrigin(0.5).setVisible(false);
 
-    // Dica de controlos, na parede inferior
     this.add.text(width / 2, height - 12,
-      '[WASD / Setas] Mover   ·   [ESPAÇO] Garra   ·   [ESC] Menu', {
+      '[WASD / Setas] Mover   ·   [ESPAÇO] Garra   ·   [M] Som   ·   [ESC] Menu', {
         fontFamily: FONTE, fontSize: '13px', color: '#ffffff'
       }).setOrigin(0.5);
 
@@ -257,7 +270,6 @@ class GameScene extends Phaser.Scene {
     this.txtNivel.setText('NÍVEL ' + this.nivel);
     this.txtCaixas.setText('ENTREGUES: ' + this.entregues + '/' + this.totalCaixas);
 
-    // Cronómetro (vermelho com aviso quando o alarme está ativo)
     const t = this.formatarTempo(this.tempoRestante);
     if (this.alarme) {
       this.txtTempo.setText('TEMPO: ' + t + ' (ALARME ×3!)').setColor('#ff6b6b');
@@ -273,8 +285,6 @@ class GameScene extends Phaser.Scene {
     }
 
     this.txtDerrapagem.setVisible(noOleo);
-
-    // Película vermelha a pulsar durante o alarme (Math.sin faz a oscilação)
     this.pelicula.setAlpha(this.alarme ? 0.08 + 0.06 * Math.sin(this.relogio / 90) : 0);
   }
 
@@ -286,7 +296,6 @@ class GameScene extends Phaser.Scene {
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
-  // Grelha do chão
   desenharChao(width, height) {
     const g = this.add.graphics();
     g.lineStyle(1, COR.grelha, 1);
@@ -294,7 +303,6 @@ class GameScene extends Phaser.Scene {
     for (let y = 0; y <= height; y += 48) g.lineBetween(0, y, width, y);
   }
 
-  // Zona de Entrega (Rectangle geométrico para testar "contains")
   criarZonaEntrega() {
     this.zonaEntrega = new Phaser.Geom.Rectangle(770, 190, 150, 160);
     const z = this.zonaEntrega;
