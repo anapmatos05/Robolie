@@ -22,10 +22,22 @@ class Robot extends Phaser.Physics.Arcade.Sprite {
     // Os valores 10 e 2 são o deslocamento para o círculo ficar ao centro.
     this.body.setCircle(22, 10, 2);
 
-    // --- Parâmetros do "motor" (vamos alterá-los mais tarde) ---
-    this.velMax = 220;     // velocidade máxima (píxeis por segundo)
-    this.velRotacao = 3;   // velocidade de rotação (radianos por segundo)
-    this.aderencia = 6;    // aderência ao chão: alto = pega bem, baixo = derrapa
+        // Valores base (robô sem carga)
+    this.velMaxBase = 220;      // velocidade máxima (píxeis por segundo)
+    this.velRotacaoBase = 3;    // rotação (radianos por segundo)
+    this.aderenciaBase = 6;     // aderência: alto = pega bem, baixo = derrapa
+
+    // Valores atuais (mudam com a carga e, mais tarde, com o óleo)
+    this.velMax = this.velMaxBase;
+    this.velRotacao = this.velRotacaoBase;
+    this.aderencia = this.aderenciaBase;
+  }
+  // Chamado pela Garra quando agarra ou larga uma caixa.
+  // Com carga: mais lento, roda mais devagar e derrapa mais nas curvas.
+  aplicarCarga(carregado) {
+    this.velMax = carregado ? 150 : this.velMaxBase;
+    this.velRotacao = carregado ? 2.2 : this.velRotacaoBase;
+    this.aderencia = carregado ? 3.5 : this.aderenciaBase;
   }
 
   // Desenha a imagem do robô (visto de cima, virado para a DIREITA)

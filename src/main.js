@@ -9,12 +9,14 @@ const CHAVE_RECORDE = 'roboline_recorde';
 
 // Paleta de cores partilhada por todas as cenas (para o jogo ter um aspeto consistente).
 // Os textos usam o formato '#rrggbb'; os desenhos (Graphics) usam números 0xrrggbb.
+// Paleta de cores partilhada por todas as cenas (tema azul-escuro).
+// Os textos usam o formato '#rrggbb'; os desenhos (Graphics) usam números 0xrrggbb.
 const COR = {
-  fundo: '#274a79',      // fundo claro do jogo
-  grelha: 0xd3e1f4,      // linhas do "chão do armazém" (formato número)
-  texto: '#1e293b',      // texto principal (azul-escuro)
-  textoSuave: '#64748b', // texto secundário (dicas, recorde)
-  destaque: '#1d4ed8'    // azul forte para títulos
+  fundo: '#254a7a',      // fundo azul-escuro do jogo e da página
+  grelha: 0x35608f,      // linhas do "chão do armazém" (formato número)
+  texto: '#f1f5f9',      // texto principal (quase branco)
+  textoSuave: '#a9bdd6', // texto secundário (dicas, recorde)
+  destaque: '#8ec5ff'    // azul claro para títulos
 };
 
 // Fonte usada em todos os textos do jogo
