@@ -81,8 +81,8 @@ class Robot extends Phaser.Physics.Arcade.Sprite {
   // Chamado em cada frame pela GameScene.
   // "delta" = milissegundos desde o frame anterior (para o movimento
   // ser igual em computadores rápidos e lentos).
-  mover(teclas, delta) {
-    const dt = delta / 1000; // converte para segundos
+  mover(teclas, delta, noOleo = false) {
+        const dt = delta / 1000; // converte para segundos
 
     // Lê as teclas: setas OU WASD
     const esquerda = teclas.cursores.left.isDown || teclas.wasd.A.isDown;
@@ -109,7 +109,10 @@ class Robot extends Phaser.Physics.Arcade.Sprite {
     // aproxima-se dela aos poucos. Com aderência alta, aproxima-se depressa
     // (robô agarrado ao chão). Com aderência baixa, demora (robô derrapa).
     // Quando largas o acelerador, o robô também desliza até parar.
-    const f = Math.min(1, this.aderencia * dt);
+        // Em cima de óleo a aderência cai para 15% do valor normal: o robô
+    // continua a deslizar na direção antiga e responde muito devagar.
+    const aderenciaAtual = noOleo ? this.aderencia * 0.15 : this.aderencia;
+    const f = Math.min(1, aderenciaAtual * dt);
     const vx = this.body.velocity.x + (alvoX - this.body.velocity.x) * f;
     const vy = this.body.velocity.y + (alvoY - this.body.velocity.y) * f;
     this.setVelocity(vx, vy);

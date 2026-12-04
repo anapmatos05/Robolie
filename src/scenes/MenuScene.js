@@ -1,8 +1,6 @@
-// =====================================================================
 // MenuScene – Ecrã inicial
 // Fundo com "chão de armazém", robô arredondado que flutua,
 // título em duas linhas e botões com cantos redondos.
-// =====================================================================
 
 class MenuScene extends Phaser.Scene {
   constructor() {
