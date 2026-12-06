@@ -1,4 +1,7 @@
 # Robolie
+
+**Jogo online:** https://anapmatos05.github.io/Robolie/
+
 # Diário de Desenvolvimento – RoboLine
 
 ## Sessão 1 – 3 de dezembro de 2026
@@ -62,7 +65,7 @@
 
 **Uso de IA:** Claude para gerar as classes e explicar `disableBody`/`enableBody`, `JustDown` e `Shuffle`. Testei no navegador e ajustei os valores.
 
-**Problemas:** (preencher se houve algum.) Ao testar, reparei que a caixa agarrada atravessava as paredes e outras caixas; resolvido na Sessão 7.
+**Problemas:**  Ao testar, reparei que a caixa agarrada atravessava as paredes e outras caixas; resolvido na Sessão 7.
 
 **Decisões:** a garra é uma classe separada do robô; as caixas só contam se forem largadas dentro da zona de entrega.
 
@@ -79,7 +82,7 @@
 
 **Uso de IA:** Claude para gerar o código e explicar a passagem de dados entre cenas e a deteção por triângulo. Testei os níveis e ajustei tempos e posições.
 
-**Problemas:**  Limitação conhecida: os cones não são bloqueados pelas paredes.
+**Problemas:** limitação conhecida: os cones não são bloqueados pelas paredes.
 
 **Decisões:** níveis definidos por dados; deteção do robô por triângulo geométrico; óleo detetado por distância ao centro.
 
@@ -98,7 +101,7 @@
 
 **Solução:** o ficheiro não estava na pasta `src/scenes`; ao colocá-lo no sítio certo, os dois erros desapareceram.
 
-**Decisões:** sons gerados por código (originais, sem necessidade de créditos); botões de toque próprios em vez de um plugin.
+**Decisões:** sons gerados por código (originais, sem necessidade de créditos).
 
 ## Sessão 7 – 6 de dezembro de 2026
 
@@ -116,3 +119,20 @@
 **Solução:** (1) `git pull --rebase` seguido de `git push`; (2) verificação de sobreposição em cada frame, com o robô a recuar, como descrito acima.
 
 **Decisões:** corrigir a posição do robô em vez de ligar outra vez a física da caixa, para manter o controlo da garra simples.
+
+## Sessão 8 – 6 de dezembro de 2026
+
+**Objetivo:** fazer o jogo funcionar no telemóvel (Mobile).
+
+**Atividades realizadas:**
+- Criei a classe `ControlosToque`, com botões no ecrã (◀ ▶ ▲ ▼ e GARRA) que só aparecem em ecrãs táteis e alimentam o mesmo sistema de controlo do robô que o teclado.
+- Publiquei o jogo com o **GitHub Pages** (Settings → Pages, ramo `main`, pasta raiz), para o abrir no telemóvel em https://anapmatos05.github.io/Robolie/.
+- Testei no telemóvel e transformei o jogo numa **web app instalável (PWA)**: criei o `manifest.json` (nome, ícones, ecrã inteiro e orientação horizontal), o `sw.js` (service worker que guarda o jogo em cache, com a estratégia "rede primeiro") e os ícones da app (robô do jogo), e liguei tudo no `index.html`.
+
+**Uso de IA:** Claude para gerar os controlos de toque, o manifesto, o service worker e os ícones, e para explicar como funcionam. Testei no telemóvel.
+
+**Problemas:** (1) com o telemóvel na horizontal, a barra do endereço do navegador ocupava espaço e o jogo ficava sem espaço para usar os botões; (2) o `git push` voltou a ser rejeitado ("fetch first").
+
+**Solução:** (1) instalar o jogo como app, que abre em ecrã inteiro e na horizontal, sem a barra do navegador; (2) `git pull --rebase` seguido de `git push`.
+
+**Decisões:** usar uma PWA em vez de forçar o ecrã inteiro por código (foi ideia minha, por ser mais simples e dar o mesmo resultado); botões de toque próprios em vez de um plugin.
