@@ -1,7 +1,7 @@
 # Robolie
 # Diário de Desenvolvimento – RoboLine
 
-## Sessão 1 – [data]
+## Sessão 1 – 3 de dezembro de 2026
 
 **Objetivo:** preparar o projeto e criar o menu inicial.
 
@@ -12,9 +12,9 @@
 - No `main.js` configurei o Phaser: tamanho 960×540, escala `FIT` (para Desktop e Mobile) e Arcade Physics sem gravidade.
 - No menu usei `localStorage` para ler o recorde e criei botões clicáveis (rato/toque) e a tecla ENTER.
 
-**Uso de IA:** Claude (Anthropic) para gerar a estrutura base.
+**Uso de IA:** Claude (Anthropic) para a estrutura base.
 
-## Sessão 2 – [data]
+## Sessão 2 – 3 de dezembro de 2026
 
 **Objetivo:** melhorar o aspeto do menu.
 
@@ -31,7 +31,7 @@
 
 **Decisões:** achei desnecessário um ficheiro `cores.js` à parte, por isso juntei a paleta ao `main.js`; escolhi o tema azul-escuro para o jogo.
 
-## Sessão 3 – [data]
+## Sessão 3 – 4 de dezembro de 2026
 
 **Objetivo:** criar o armazém e o movimento do robô.
 
@@ -49,7 +49,7 @@
 
 **Decisões:** corpo de colisão circular, porque o corpo do Arcade Physics não roda com o sprite; usar `delta` para o movimento ser igual em qualquer computador.
 
-## Sessão 4 – [data]
+## Sessão 4 – 4 de dezembro de 2026
 
 **Objetivo:** caixas, garra e sistema de pontuação.
 
@@ -62,11 +62,11 @@
 
 **Uso de IA:** Claude para gerar as classes e explicar `disableBody`/`enableBody`, `JustDown` e `Shuffle`. Testei no navegador e ajustei os valores.
 
-**Problemas:** (preencher se houve algum.) Limitação conhecida: a caixa agarrada não tem colisão e pode atravessar visualmente uma parede.
+**Problemas:** (preencher se houve algum.) Ao testar, reparei que a caixa agarrada atravessava as paredes e outras caixas; resolvido na Sessão 7.
 
 **Decisões:** a garra é uma classe separada do robô; as caixas só contam se forem largadas dentro da zona de entrega.
 
-## Sessão 5 – [data]
+## Sessão 5 – 4 de dezembro de 2026
 
 **Objetivo:** tempo, obstáculos, sensores de vigilância e níveis.
 
@@ -83,7 +83,7 @@
 
 **Decisões:** níveis definidos por dados; deteção do robô por triângulo geométrico; óleo detetado por distância ao centro.
 
-## Sessão 6 – [data]
+## Sessão 6 – 4 de dezembro de 2026
 
 **Objetivo:** sons, ecrã de resultados e animação do robô.
 
@@ -91,7 +91,6 @@
 - Criei a classe `Sons`, que sintetiza os efeitos sonoros com a Web Audio API (garra, entrega, derrapagem, alarme, nível concluído e falhanço), sem ficheiros de áudio.
 - Criei a `GameOverScene` (Game Over / Jogo completo, score, recorde e botões Jogar Novamente e Menu).
 - Transformei o robô numa spritesheet de 4 frames com a animação `rodar` (lagartas a mexer), que só corre quando o robô se mexe.
-- Criei os `ControlosToque` (botões ◀ ▶ ▲ ▼ e GARRA) para telemóvel.
 
 **Uso de IA:** Claude para gerar o código e explicar osciladores, ganho e animações. Testei os sons e a animação.
 
@@ -101,14 +100,19 @@
 
 **Decisões:** sons gerados por código (originais, sem necessidade de créditos); botões de toque próprios em vez de um plugin.
 
-## Sessão 7 – [data]
+## Sessão 7 – 6 de dezembro de 2026
 
-**Objetivo:** adaptar o jogo a Mobile.
+**Objetivo:** usar o Phaser em local e corrigir as colisões da caixa agarrada.
 
-**Atividades realizadas:** (preencher depois de testar no telemóvel: aviso para rodar o telemóvel, bloqueio de gestos com `touch-action`, botões SOM e MENU, textos adaptados ao dispositivo e ecrã inteiro.)
+**Atividades realizadas:**
+- Descarreguei o `phaser.min.js` e coloquei-o na raiz do projeto; no `index.html` troquei a CDN pelo ficheiro local, para o jogo funcionar sem depender de um site externo.
+- Enviei as alterações para o GitHub (`git add`, `git commit`, `git push`).
+- Corrigi a caixa agarrada, que atravessava paredes e outras caixas: a cada frame, o método `atualizar()` da `Garra` compara o retângulo da caixa com o de cada parede e de cada outra caixa e, se houver sobreposição, empurra o robô para trás pelo eixo de menor sobreposição.
 
-**Uso de IA:** Claude para gerar o código e explicar os conceitos.
+**Uso de IA:** Claude para sugerir a solução da colisão e explicar o método da sobreposição por eixo. Testei no jogo.
 
-**Problemas / Solução:** (preencher.)
+**Problemas:** (1) o `git push` foi rejeitado ("fetch first"), porque o GitHub tinha alterações que o computador não tinha; (2) a caixa agarrada atravessava paredes e outras caixas, porque durante o transporte a sua física está desligada.
 
-**Decisões:** o jogo pede o modo horizontal no telemóvel.
+**Solução:** (1) `git pull --rebase` seguido de `git push`; (2) verificação de sobreposição em cada frame, com o robô a recuar, como descrito acima.
+
+**Decisões:** corrigir a posição do robô em vez de ligar outra vez a física da caixa, para manter o controlo da garra simples.
