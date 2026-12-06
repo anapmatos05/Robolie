@@ -9,7 +9,7 @@ class MenuScene extends Phaser.Scene {
 
   create() {
     const { width, height } = this.scale;
-
+    
     // O fundo é desenhado primeiro, para ficar POR TRÁS de tudo o resto
     this.desenharFundo(width, height);
 

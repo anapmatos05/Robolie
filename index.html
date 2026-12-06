@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <!-- Necessário para o jogo se ajustar bem ao ecrã de telemóveis -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <!-- App instalável (PWA): nome, ícones e ecrã inteiro definidos no manifest.json -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#254a7a">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>RoboLine – Resgate no Armazém</title>
   <style>
     /* Remove margens e barras de scroll; o Phaser trata de centrar o canvas.
@@ -32,5 +37,11 @@
 
   <!-- 4) Ficheiro principal: cria o jogo com a configuração e as cenas acima -->
   <script src="src/main.js"></script>
+    <!-- Regista o service worker (permite instalar a app e jogar sem internet) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
 </body>
 </html>
