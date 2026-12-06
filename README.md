@@ -79,7 +79,7 @@
 
 **Uso de IA:** Claude para gerar o código e explicar a passagem de dados entre cenas e a deteção por triângulo. Testei os níveis e ajustei tempos e posições.
 
-**Problemas:** (preencher se houve algum.) Limitação conhecida: os cones não são bloqueados pelas paredes.
+**Problemas:**  Limitação conhecida: os cones não são bloqueados pelas paredes.
 
 **Decisões:** níveis definidos por dados; deteção do robô por triângulo geométrico; óleo detetado por distância ao centro.
 
@@ -96,7 +96,7 @@
 
 **Problemas:** o navegador dava o erro "404 Not Found" no `GameOverScene.js` e a seguir "GameOverScene is not defined".
 
-**Solução:** o ficheiro não estava na pasta `src/scenes`; ao colocá-lo no sítio certo, os dois erros desapareceram (o segundo era consequência do primeiro).
+**Solução:** o ficheiro não estava na pasta `src/scenes`; ao colocá-lo no sítio certo, os dois erros desapareceram.
 
 **Decisões:** sons gerados por código (originais, sem necessidade de créditos); botões de toque próprios em vez de um plugin.
 
