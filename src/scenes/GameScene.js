@@ -80,7 +80,7 @@ class GameScene extends Phaser.Scene {
 
     // --- Robô e garra ---
     this.robo.mover(this.teclas, delta, noOleo);
-    this.garra.atualizar(this.paredes);
+    this.garra.atualizar(this.paredes, this.caixas);
     if (Phaser.Input.Keyboard.JustDown(this.teclaGarra)) {
       this.usarGarra();
     }

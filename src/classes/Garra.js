@@ -65,72 +65,37 @@ class Garra {
   }
 
     // Chamado em cada frame: faz a caixa agarrada acompanhar o robô
-  // e impede-a de atravessar paredes. "paredes" = grupo estático de paredes.
-  atualizar(paredes) {
+  // e impede-a de atravessar paredes e outras caixas.
+  // paredes = grupo estático de paredes; caixas = grupo com todas as caixas.
+  atualizar(paredes, caixas) {
     if (!this.temCarga) return;
 
     const meia = 16; // metade do lado da caixa (a caixa tem 32x32 px)
 
-    // Repetimos até 3 vezes: ao afastar o robô de uma parede, a caixa
-    // pode encostar a outra (por exemplo, num canto).
+    // Lista de tudo o que bloqueia a caixa transportada: as paredes e as
+    // OUTRAS caixas (filter exclui a que estamos a carregar e as que já
+    // não têm física ligada, como as que acabaram de ser entregues).
+    const obstaculos = [
+      ...paredes.getChildren(),
+      ...caixas.getChildren().filter(c => c !== this.caixa && c.body && c.body.enable)
+    ];
+
+    // Repetimos até 3 vezes: ao afastar o robô de um obstáculo, a caixa
+    // pode encostar a outro (por exemplo, num canto).
     for (let i = 0; i < 3; i++) {
       const p = this.pontoFrente(this.distCarga); // onde a caixa deveria estar
       let corrigiu = false;
 
-      paredes.getChildren().forEach(parede => {
-        const b = parede.body;
+      obstaculos.forEach(obstaculo => {
+        const b = obstaculo.body;
 
-        // Quanto é que a caixa entra na parede, em cada eixo (se for <= 0, não há contacto)
+        // Quanto a caixa entra no obstáculo, em cada eixo (se for <= 0, não há contacto)
         const sobreX = Math.min(p.x + meia, b.x + b.width) - Math.max(p.x - meia, b.x);
         const sobreY = Math.min(p.y + meia, b.y + b.height) - Math.max(p.y - meia, b.y);
 
         if (sobreX > 0 && sobreY > 0) {
-          // Resolvemos pelo eixo onde a caixa entra MENOS na parede (é o caminho mais curto)
+          // Resolvemos pelo eixo onde a caixa entra MENOS (é o caminho mais curto)
           if (sobreX < sobreY) {
-            // Se a caixa está à esquerda do centro da parede, o robô recua para a esquerda
-            const dir = p.x < b.x + b.width / 2 ? -1 : 1;
-            this.robo.x += dir * sobreX;
-            this.robo.body.velocity.x = 0; // para o robô nesse eixo
-          } else {
-            const dir = p.y < b.y + b.height / 2 ? -1 : 1;
-            this.robo.y += dir * sobreY;
-            this.robo.body.velocity.y = 0;
-          }
-          corrigiu = true;
-        }
-      });
-
-      if (!corrigiu) break; // já não há nenhuma sobreposição: terminar
-    }
-
-    // Posição final da caixa (já com o robô corrigido)
-    const f = this.pontoFrente(this.distCarga);
-    this.caixa.setPosition(f.x, f.y);
-  }
-    // Chamado em cada frame: faz a caixa agarrada acompanhar o robô
-  // e impede-a de atravessar paredes. "paredes" = grupo estático de paredes.
-  atualizar(paredes) {
-    if (!this.temCarga) return;
-
-    const meia = 16; // metade do lado da caixa (a caixa tem 32x32 px)
-
-    // Repetimos até 3 vezes: ao afastar o robô de uma parede, a caixa
-    // pode encostar a outra (por exemplo, num canto).
-    for (let i = 0; i < 3; i++) {
-      const p = this.pontoFrente(this.distCarga); // onde a caixa deveria estar
-      let corrigiu = false;
-
-      paredes.getChildren().forEach(parede => {
-        const b = parede.body;
-
-        // Quanto é que a caixa entra na parede, em cada eixo (se for <= 0, não há contacto)
-        const sobreX = Math.min(p.x + meia, b.x + b.width) - Math.max(p.x - meia, b.x);
-        const sobreY = Math.min(p.y + meia, b.y + b.height) - Math.max(p.y - meia, b.y);
-
-        if (sobreX > 0 && sobreY > 0) {
-          // Resolvemos pelo eixo onde a caixa entra MENOS na parede (é o caminho mais curto)
-          if (sobreX < sobreY) {
-            // Se a caixa está à esquerda do centro da parede, o robô recua para a esquerda
             const dir = p.x < b.x + b.width / 2 ? -1 : 1;
             this.robo.x += dir * sobreX;
             this.robo.body.velocity.x = 0; // para o robô nesse eixo
